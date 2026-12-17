@@ -7,7 +7,8 @@ from google.genai import types
 from optibot.config import GEMINI_API_KEY
 from optibot.uploader import get_or_create_store
 
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
+ARTICLE_URL = "https://support.optisigns.com/hc/en-us/articles"
 
 # Required by the assignment: keep verbatim. Gemini has no saved assistant,
 # so this is sent with every request.
@@ -32,11 +33,13 @@ def ask(question: str) -> None:
     )
     print(response.text)
 
-    # Retrieved chunks the answer was grounded on (file names of the articles)
+    # Print citations ourselves so every reply shows plain "Article URL:" lines.
+    # File names start with the article id, and Zendesk resolves /articles/<id>.
     meta = response.candidates[0].grounding_metadata
-    sources = {c.retrieved_context.title for c in (meta.grounding_chunks or []) if c.retrieved_context}
-    if sources:
-        print("\nSources:", *sorted(sources), sep="\n- ")
+    titles = {c.retrieved_context.title for c in (meta.grounding_chunks or []) if c.retrieved_context}
+    print()
+    for title in sorted(titles)[:3]:  # system prompt: max 3 citations
+        print(f"Article URL: {ARTICLE_URL}/{title.split('-')[0]}")
 
 
 if __name__ == "__main__":
