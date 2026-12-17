@@ -1,6 +1,5 @@
 requests
 markdownify
-openai
-tiktoken
+google-genai
 python-dotenv
 pytest
