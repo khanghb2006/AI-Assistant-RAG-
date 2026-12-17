@@ -20,7 +20,9 @@ SYSTEM_PROMPT = """You are OptiBot, the customer-support bot for OptiSigns.com.
 
 
 def ask(question: str) -> None:
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    if not GEMINI_API_KEY:
+        raise SystemExit("GEMINI_API_KEY is not set (see .env.sample)")
+    client = genai.Client(api_key=GEMINI_API_KEY, http_options=types.HttpOptions(timeout=60_000))
     store = get_or_create_store(client)
     response = client.models.generate_content(
         model=MODEL,
@@ -35,8 +37,10 @@ def ask(question: str) -> None:
 
     # Print citations ourselves so every reply shows plain "Article URL:" lines.
     # File names start with the article id, and Zendesk resolves /articles/<id>.
-    meta = response.candidates[0].grounding_metadata
-    titles = {c.retrieved_context.title for c in (meta.grounding_chunks or []) if c.retrieved_context}
+    # Blocked or ungrounded answers have no candidates/metadata
+    meta = response.candidates[0].grounding_metadata if response.candidates else None
+    chunks = meta.grounding_chunks if meta and meta.grounding_chunks else []
+    titles = {c.retrieved_context.title for c in chunks if c.retrieved_context}
     print()
     for title in sorted(titles)[:3]:  # system prompt: max 3 citations
         print(f"Article URL: {ARTICLE_URL}/{title.split('-')[0]}")

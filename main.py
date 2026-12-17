@@ -60,6 +60,11 @@ def main() -> None:
     local_hashes = {i: content_hash(md) for i, (_, md) in articles.items()}
     delta = compute_delta(local_hashes, {i: r.hash for i, r in remote.items()})
 
+    # Articles gone from the source (deleted, unpublished, draft, now empty) must leave the store too
+    gone = [remote[i].doc_name for i in remote.keys() - articles.keys()]
+    for doc_name in gone:
+        delete_document(client, doc_name)
+
     # Any failure aborts with exit 1; a rerun resumes because finished uploads are skipped.
     chunks = 0
     todo = delta.added + delta.updated
@@ -74,7 +79,7 @@ def main() -> None:
     log.info(
         "scraped=%d added=%d updated=%d skipped=%d empty=%d removed=%d chunks_est=%d duration=%ds",
         len(articles) + len(empty), len(delta.added), len(delta.updated),
-        len(delta.skipped), len(empty), len(stale), chunks, time.time() - start,
+        len(delta.skipped), len(empty), len(stale) + len(gone), chunks, time.time() - start,
     )
 
 
