@@ -16,7 +16,7 @@ cp .env.sample .env        # then put your key in GEMINI_API_KEY
 ```bash
 python main.py                                # scrape -> diff -> upload (exit 0 on success)
 python chat.py "How do I add a YouTube video?"  # ask the bot
-python -m pytest -q                           # tests
+python -m pytest -q                           # 11 unit tests (cleaner, delta, uploader), no network or key needed
 
 docker build -t optibot .
 docker run --rm --env-file .env optibot       # same job, in Docker
