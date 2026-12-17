@@ -2,7 +2,7 @@
 
 A support bot that answers from the OptiSigns help center. A daily job scrapes the articles, converts them to clean Markdown, and uploads only new or changed ones to a **Gemini File Search** store.
 
-![OptiBot answering "How do I add a YouTube video?"](docs/screenshot.png)
+![OptiBot answering "How do I add a YouTube video?"](assets/evidence.png)
 
 ## Setup
 
@@ -33,7 +33,8 @@ docker run --rm --env-file .env optibot       # same job, in Docker
 
 GitHub Actions (`.github/workflows/daily.yml`) builds the Docker image and runs it once a day at 02:00 UTC. The key comes from the `GEMINI_API_KEY` repository secret.
 
-- **Latest run log:** <ACTIONS_RUN_URL>
+- **Latest run log:** https://github.com/khanghb2006/AI-Assistant-RAG-/actions/runs/49983219234
+- **All runs:** https://github.com/khanghb2006/AI-Assistant-RAG-/actions/workflows/daily.yml
 - First run: `scraped=399 added=399 updated=0 skipped=0 empty=0 removed=496`
 - Repeat run: `scraped=399 added=0 updated=0 skipped=399 empty=0 removed=0 duration=37s`
 
