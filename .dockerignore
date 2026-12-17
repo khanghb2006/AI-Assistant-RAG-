@@ -1,0 +1,9 @@
+# Keep secrets and bulky/unneeded files out of the image
+.env
+data/
+.git
+.gitignore
+tests/
+__pycache__/
+.pytest_cache/
+*.md

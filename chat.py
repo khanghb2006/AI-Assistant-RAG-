@@ -1,0 +1,43 @@
+"""Ask OptiBot a question: python chat.py "How do I add a YouTube video?" """
+import sys
+
+from google import genai
+from google.genai import types
+
+from optibot.config import GEMINI_API_KEY
+from optibot.uploader import get_or_create_store
+
+MODEL = "gemini-2.5-flash"
+
+# Required by the assignment: keep verbatim. Gemini has no saved assistant,
+# so this is sent with every request.
+SYSTEM_PROMPT = """You are OptiBot, the customer-support bot for OptiSigns.com.
+• Tone: helpful, factual, concise.
+• Only answer using the uploaded docs.
+• Max 5 bullet points; else link to the doc.
+• Cite up to 3 "Article URL:" lines per reply."""
+
+
+def ask(question: str) -> None:
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    store = get_or_create_store(client)
+    response = client.models.generate_content(
+        model=MODEL,
+        contents=question,
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            temperature=0.2,  # low = stick to the docs
+            tools=[types.Tool(file_search=types.FileSearch(file_search_store_names=[store]))],
+        ),
+    )
+    print(response.text)
+
+    # Retrieved chunks the answer was grounded on (file names of the articles)
+    meta = response.candidates[0].grounding_metadata
+    sources = {c.retrieved_context.title for c in (meta.grounding_chunks or []) if c.retrieved_context}
+    if sources:
+        print("\nSources:", *sorted(sources), sep="\n- ")
+
+
+if __name__ == "__main__":
+    ask(" ".join(sys.argv[1:]) or "How do I add a YouTube video?")
